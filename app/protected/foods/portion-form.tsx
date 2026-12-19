@@ -1,6 +1,7 @@
 
 "use client";
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { useState } from "react";
 
 type Food = {
@@ -27,12 +28,12 @@ export default function PortionForm({
     String(food.serving_size)
   );
 
-  const amount = Number(quantity);
-  const valid = Number.isFinite(amount) && amount > 0;
+  const amount = parseDecimal(quantity);
+  const valid = Number.isFinite(amount) && amount >= 0.001;
   const multiplier = valid ? amount / food.serving_size : 0;
 
   function calculate(value: number | null) {
-    return value == null
+    return !valid || value == null
       ? "—"
       : (Number(value) * multiplier).toFixed(1);
   }
@@ -47,9 +48,10 @@ export default function PortionForm({
 
         <input
           name="quantity"
-          type="number"
-          min="0.001"
-          step="any"
+          type="text"
+          inputMode="decimal"
+          pattern={DECIMAL_PATTERN}
+          title="Use a dot or comma as the decimal separator."
           required
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}

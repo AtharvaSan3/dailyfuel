@@ -1,4 +1,5 @@
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -77,16 +78,16 @@ function readFoodValues(formData: FormData): FoodValues | null {
   const name = String(formData.get("name") ?? "").trim();
   const brand = String(formData.get("brand") ?? "").trim();
 
-  const servingSize = Number(formData.get("serving_size"));
+  const servingSize = parseDecimal(formData.get("serving_size"));
   const unit = String(formData.get("serving_unit") ?? "g");
 
   const rawCalories = String(formData.get("calories") ?? "");
-  const calories = Number(rawCalories);
+  const calories = parseDecimal(rawCalories);
 
   function optionalNumber(key: string) {
     const value = String(formData.get(key) ?? "").trim();
 
-    return value === "" ? null : Number(value);
+    return value === "" ? null : parseDecimal(value);
   }
 
   const protein = optionalNumber("protein");
@@ -98,7 +99,7 @@ function readFoodValues(formData: FormData): FoodValues | null {
     name.length > 200 ||
     brand.length > 200 ||
     !Number.isFinite(servingSize) ||
-    servingSize <= 0 ||
+    servingSize < 0.001 ||
     !rawCalories.trim() ||
     !Number.isFinite(calories) ||
     calories < 0 ||
@@ -217,14 +218,14 @@ async function logSavedFood(formData: FormData) {
   const { supabase, user } = await getAuthenticatedClient();
 
   const id = String(formData.get("food_id") ?? "");
-  const quantity = Number(formData.get("quantity"));
+  const quantity = parseDecimal(formData.get("quantity"));
   const date = String(formData.get("date") ?? "");
   const meal = String(formData.get("meal_type") ?? "other");
 
   if (
     !validId(id) ||
     !Number.isFinite(quantity) ||
-    quantity <= 0 ||
+    quantity < 0.001 ||
     !validDate(date) ||
     !["breakfast", "lunch", "dinner", "snack", "other"].includes(meal)
   ) {
@@ -355,11 +356,11 @@ function FoodFields({ food }: { food?: FoodValues }) {
 
           <input
             name="serving_size"
-            type="number"
+            type="text"
             inputMode="decimal"
+            pattern={DECIMAL_PATTERN}
+            title="Use a dot or comma as the decimal separator."
             defaultValue={food?.serving_size ?? 100}
-            min="0.001"
-            step="any"
             required
             className={inputStyle}
           />
@@ -391,10 +392,10 @@ function FoodFields({ food }: { food?: FoodValues }) {
 
         <input
           name="calories"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step="any"
+          pattern={DECIMAL_PATTERN}
+          title="Use a dot or comma as the decimal separator."
           required
           defaultValue={food?.calories ?? ""}
           className={inputStyle}
@@ -408,10 +409,10 @@ function FoodFields({ food }: { food?: FoodValues }) {
 
           <input
             name="protein"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="any"
+            pattern={DECIMAL_PATTERN}
+            title="Use a dot or comma as the decimal separator."
             placeholder="Optional"
             defaultValue={food?.protein ?? ""}
             className={inputStyle}
@@ -423,10 +424,10 @@ function FoodFields({ food }: { food?: FoodValues }) {
 
           <input
             name="carbs"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="any"
+            pattern={DECIMAL_PATTERN}
+            title="Use a dot or comma as the decimal separator."
             placeholder="Optional"
             defaultValue={food?.carbs ?? ""}
             className={inputStyle}
@@ -438,10 +439,10 @@ function FoodFields({ food }: { food?: FoodValues }) {
 
           <input
             name="fat"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="any"
+            pattern={DECIMAL_PATTERN}
+            title="Use a dot or comma as the decimal separator."
             placeholder="Optional"
             defaultValue={food?.fat ?? ""}
             className={inputStyle}

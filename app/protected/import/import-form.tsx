@@ -1,6 +1,7 @@
 
 "use client";
 
+import { parseDecimal } from "@/lib/decimal";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -28,16 +29,12 @@ function readNumber(
     return null;
   }
 
-  const pattern =
-    unit === "kcal"
-      ? /^\d+(?:\.\d+)?(?:\s*kcal)?$/i
-      : /^\d+(?:\.\d+)?(?:\s*g)?$/i;
+  const numericText = cleaned.replace(
+    unit === "kcal" ? /\s*kcal$/i : /\s*g$/i,
+    ""
+  );
 
-  if (!pattern.test(cleaned)) {
-    throw new Error("Invalid numeric value");
-  }
-
-  const result = Number.parseFloat(cleaned);
+  const result = parseDecimal(numericText);
 
   if (!Number.isFinite(result) || result < 0) {
     throw new Error("Invalid numeric value");

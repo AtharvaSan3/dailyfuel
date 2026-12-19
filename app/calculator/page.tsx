@@ -1,6 +1,7 @@
 
 "use client";
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
@@ -26,8 +27,8 @@ export default function CalculatorPage() {
     const data = new FormData(event.currentTarget);
 
     const age = Number(data.get("age"));
-    const height = Number(data.get("height"));
-    const weight = Number(data.get("weight"));
+    const height = parseDecimal(data.get("height"));
+    const weight = parseDecimal(data.get("weight"));
     const sex = String(data.get("sex"));
     const activity = Number(data.get("activity"));
 
@@ -149,10 +150,10 @@ export default function CalculatorPage() {
 
               <input
                 name="height"
-                type="number"
-                min="120"
-                max="230"
-                step="0.1"
+                type="text"
+                inputMode="decimal"
+                pattern={DECIMAL_PATTERN}
+                title="Use a dot or comma as the decimal separator."
                 placeholder="Enter height"
                 required
                 className={inputStyle}
@@ -164,10 +165,10 @@ export default function CalculatorPage() {
 
               <input
                 name="weight"
-                type="number"
-                min="35"
-                max="300"
-                step="0.1"
+                type="text"
+                inputMode="decimal"
+                pattern={DECIMAL_PATTERN}
+                title="Use a dot or comma as the decimal separator."
                 placeholder="Enter weight"
                 required
                 className={inputStyle}

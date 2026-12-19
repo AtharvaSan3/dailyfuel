@@ -1,4 +1,5 @@
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -49,13 +50,13 @@ async function updateFood(formData: FormData) {
 
   const name = String(formData.get("name") ?? "").trim();
   const rawCalories = String(formData.get("calories") ?? "");
-  const calories = Number(rawCalories);
+  const calories = parseDecimal(rawCalories);
 
   const meal = String(formData.get("meal_type") ?? "other");
 
   function optionalNumber(key: string) {
     const value = String(formData.get(key) ?? "").trim();
-    return value === "" ? null : Number(value);
+    return value === "" ? null : parseDecimal(value);
   }
 
   const protein = optionalNumber("protein");
@@ -320,11 +321,12 @@ async function HistoryContent({
               <label className="block text-sm">
                 Calories
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
+                  pattern={DECIMAL_PATTERN}
+                  title="Use a dot or comma as the decimal separator."
                   name="calories"
                   defaultValue={log.calories}
-                  min="0"
-                  step="any"
                   required
                   className={inputStyle}
                 />
@@ -335,11 +337,12 @@ async function HistoryContent({
                   <label key={macro} className="block text-sm capitalize">
                     {macro}
                     <input
-                      type="number"
+                      type="text"
+                      inputMode="decimal"
+                      pattern={DECIMAL_PATTERN}
+                      title="Use a dot or comma as the decimal separator."
                       name={macro}
                       defaultValue={log[macro] ?? ""}
-                      min="0"
-                      step="any"
                       className={inputStyle}
                     />
                   </label>
