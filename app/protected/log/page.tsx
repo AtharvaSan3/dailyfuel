@@ -1,4 +1,5 @@
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +34,7 @@ async function saveFood(formData: FormData) {
 
   const name = String(formData.get("name") ?? "").trim();
   const caloriesRaw = String(formData.get("calories") ?? "");
-  const calories = Number(caloriesRaw);
+  const calories = parseDecimal(caloriesRaw);
   const logDate = String(formData.get("date") ?? "");
   const mealType = String(formData.get("meal_type") ?? "other");
 
@@ -59,7 +60,7 @@ async function saveFood(formData: FormData) {
 
     if (!value) return null;
 
-    return Number(value);
+    return parseDecimal(value);
   }
 
   const protein = optionalNumber("protein");
@@ -213,10 +214,11 @@ async function LogForm({
           Calories (kcal)
 
           <input
-            type="number"
+            type="text"
+            inputMode="decimal"
+            pattern={DECIMAL_PATTERN}
+            title="Use a dot or comma as the decimal separator."
             name="calories"
-            min="0"
-            step="any"
             placeholder="Enter calories"
             required
             className={inputStyle}
@@ -237,10 +239,11 @@ async function LogForm({
               {label} (g)
 
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
+                pattern={DECIMAL_PATTERN}
+                title="Use a dot or comma as the decimal separator."
                 name={name}
-                min="0"
-                step="any"
                 placeholder="Optional"
                 className={inputStyle}
               />
