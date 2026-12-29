@@ -1,4 +1,5 @@
 
+import { DECIMAL_PATTERN, parseDecimal } from "@/lib/decimal";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -67,13 +68,13 @@ async function saveWeight(formData: FormData) {
 
   if (!user) redirect("/auth/login");
 
-  const weight = Number(formData.get("weight"));
+  const weight = parseDecimal(formData.get("weight"));
   const date = String(formData.get("date") ?? "");
   const notes = String(formData.get("notes") ?? "").trim();
 
   if (
     !Number.isFinite(weight) ||
-    weight <= 0 ||
+    weight < 0.01 ||
     weight > 1000 ||
     !validDate(date) ||
     notes.length > 500
@@ -314,9 +315,10 @@ async function WeightContent({
               Weight (kg)
               <input
                 name="weight"
-                type="number"
-                step="0.01"
-                min="0.01"
+                type="text"
+                inputMode="decimal"
+                pattern={DECIMAL_PATTERN}
+                title="Use a dot or comma as the decimal separator."
                 placeholder="Enter weight"
                 required
                 className={inputStyle}
@@ -430,9 +432,10 @@ async function WeightContent({
                     Weight (kg)
                     <input
                       name="weight"
-                      type="number"
-                      min="0.01"
-                      step="0.01"
+                      type="text"
+                      inputMode="decimal"
+                      pattern={DECIMAL_PATTERN}
+                      title="Use a dot or comma as the decimal separator."
                       defaultValue={entry.weight_kg}
                       required
                       className={inputStyle}
