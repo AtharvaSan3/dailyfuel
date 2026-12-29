@@ -59,11 +59,13 @@ function SaveButton({ disabled }: { disabled: boolean }) {
 export default function ImportForm({
   today,
   saveAction,
+  initialRaw = "",
 }: {
   today: string;
+  initialRaw?: string;
   saveAction: (formData: FormData) => Promise<void>;
 }) {
-  const [raw, setRaw] = useState("");
+  const [raw, setRaw] = useState(initialRaw);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [error, setError] = useState("");
 
