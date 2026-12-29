@@ -13,6 +13,7 @@ const groups = [
       { name: "Today", href: "/protected" },
       { name: "Log food", href: "/protected/log" },
       { name: "Paste to Log", href: "/protected/import" },
+      { name: "AI Assistant", href: "/protected/assistant" },
       { name: "History", href: "/protected/history" },
     ],
   },
